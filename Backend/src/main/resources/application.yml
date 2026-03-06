@@ -4,11 +4,10 @@ spring:
 
   # PostgreSQL Ayarları
   datasource:
-    url: ${DB_URL}
-    username: ${DB_USERNAME}
-    password: ${DB_PASSWORD}
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/event_db}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:123}
     driverClassName: org.postgresql.Driver
-
 
   # JPA & Hibernate Ayarları
   jpa:
