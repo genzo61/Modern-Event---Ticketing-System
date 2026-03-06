@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: event-ticketing-system
+
+  # PostgreSQL Ayarları
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driverClassName: org.postgresql.Driver
+
+
+  # JPA & Hibernate Ayarları
+  jpa:
+    hibernate:
+      # 'update' Geliştirme (Dev) ortamı için uygundur. Üretime (Prod) geçerken bunu kapatıp Flyway/Liquibase gibi DB Migration araçları kullanacağız.
+      ddl-auto: update
+    show-sql: true # Arka planda DB'ye atılan SQL query'lerini konsolda görmek için
+    properties:
+      "[hibernate.format_sql]": true # Konsoldaki SQL'leri yan yana değil, düzenli satırlarla yazdırır.
+      "[hibernate.dialect]": org.hibernate.dialect.PostgreSQLDialect
+
+server:
+  port: 8080
+
+# Loglama ayarları
+logging:
+  level:
+    "[org.hibernate.SQL]": DEBUG
+    "[org.hibernate.type.descriptor.sql.BasicBinder]": TRACE # SQL'deki '?' parametrelerinin yerine giden gerçek değerleri görmek işini çok kolaylaştıracak.
