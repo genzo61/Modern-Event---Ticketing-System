@@ -1,12 +1,16 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { InputText } from 'primereact/inputtext';
 import { Password } from 'primereact/password';
 import { Button } from 'primereact/button';
 import { Toast } from 'primereact/toast';
+import { useNavigate } from 'react-router-dom';
+import userService from '../../services/userService';
 import './AuthPage.css';
 
 const AuthPage = () => {
     const [isLogin, setIsLogin] = useState(true);
+    const toast = useRef(null);
+    const navigate = useNavigate();
     const [formData, setFormData] = useState({
         firstName: '',
         lastName: '',
@@ -19,14 +23,39 @@ const AuthPage = () => {
         setFormData(prev => ({ ...prev, [name]: value }));
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
-        // Backend integration will follow
-        console.log("Submitting:", formData);
+        try {
+            if (isLogin) {
+                const response = await userService.login({
+                    email: formData.email,
+                    password: formData.password
+                });
+                localStorage.setItem('user', JSON.stringify(response));
+                toast.current.show({ severity: 'success', summary: 'Success', detail: 'Login successful', life: 3000 });
+                console.log("Login Success:", response);
+                // Redirect or store user info
+                setTimeout(() => navigate('/'), 1500);
+            } else {
+                const response = await userService.register(formData);
+                toast.current.show({ severity: 'success', summary: 'Success', detail: 'Registration successful', life: 3000 });
+                console.log("Register Success:", response);
+                setIsLogin(true);
+            }
+        } catch (error) {
+            toast.current.show({ 
+                severity: 'error', 
+                summary: 'Error', 
+                detail: error.response?.data?.message || 'Authentication failed', 
+                life: 3000 
+            });
+            console.error("Auth Error:", error);
+        }
     };
 
     return (
         <div className="auth-container">
+            <Toast ref={toast} />
             <div className="auth-card glass-card">
                 <div className="auth-header">
                     <h2 className="auth-title">{isLogin ? 'Welcome Back' : 'Create Account'}</h2>

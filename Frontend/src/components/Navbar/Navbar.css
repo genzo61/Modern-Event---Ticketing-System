@@ -69,12 +69,62 @@
     color: var(--primary);
 }
 
-.login-btn {
-    border-color: var(--primary) !important;
-    color: var(--primary) !important;
+.auth-buttons {
+    display: flex;
+    align-items: center;
+    gap: 12px;
 }
 
-.login-btn:hover {
-    background: var(--primary) !important;
-    color: white !important;
+.nav-btn {
+    padding: 8px 20px;
+    border-radius: 10px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    outline: none;
+}
+
+.login-btn-premium {
+    background: rgba(255, 255, 255, 0.05);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(4px);
+}
+
+.login-btn-premium:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.2);
+    transform: translateY(-1px);
+}
+
+.register-btn-solid {
+    background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+    color: white;
+    box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+}
+
+.register-btn-solid:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+    filter: brightness(1.1);
+}
+
+.register-btn-solid:active {
+    transform: translateY(0);
+}
+
+.mr-2 {
+    margin-right: 8px;
+}
+
+.user-welcome {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    margin-right: 12px;
 }

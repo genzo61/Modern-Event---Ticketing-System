@@ -1,16 +1,20 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { eventService } from '../../services/eventService';
+import ticketService from '../../services/ticketService';
 import { Button } from 'primereact/button';
 import { ProgressSpinner } from 'primereact/progressspinner';
 import { Badge } from 'primereact/badge';
+import { Toast } from 'primereact/toast';
 import './EventDetailPage.css';
 
 const EventDetailPage = () => {
     const { id } = useParams();
     const navigate = useNavigate();
+    const toast = useRef(null);
     const [event, setEvent] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [purchasing, setPurchasing] = useState(false);
 
     useEffect(() => {
         const fetchEvent = async () => {
@@ -26,11 +30,35 @@ const EventDetailPage = () => {
         fetchEvent();
     }, [id]);
 
+    const handleBuyTickets = async () => {
+        const userStr = localStorage.getItem('user');
+        if (!userStr) {
+            toast.current.show({ severity: 'warn', summary: 'Login Required', detail: 'Please login to book tickets', life: 3000 });
+            setTimeout(() => navigate('/login'), 2000);
+            return;
+        }
+
+        const user = JSON.parse(userStr);
+        setPurchasing(true);
+        try {
+            await ticketService.purchaseTickets(user.id, {
+                eventId: event.id,
+                quantity: 1
+            });
+            toast.current.show({ severity: 'success', summary: 'Success', detail: 'Tickets booked successfully!', life: 3000 });
+        } catch (error) {
+            toast.current.show({ severity: 'error', summary: 'Error', detail: 'Booking failed. Try again.', life: 3000 });
+        } finally {
+            setPurchasing(false);
+        }
+    };
+
     if (loading) return <div className="loading-wrapper"><ProgressSpinner /></div>;
     if (!event) return <div className="error-state glass-card">Event not found.</div>;
 
     return (
         <div className="event-detail-container">
+            <Toast ref={toast} />
             <Button 
                 icon="pi pi-arrow-left" 
                 label="Back to Events" 
@@ -89,7 +117,13 @@ const EventDetailPage = () => {
                             <span className="label">Price per ticket</span>
                             <span className="value">${event.price}</span>
                         </div>
-                        <Button label="Book Tickets Now" icon="pi pi-shopping-cart" className="w-full p-button-lg buy-btn" />
+                        <Button 
+                            label={purchasing ? "Processing..." : "Book Tickets Now"} 
+                            icon={purchasing ? "pi pi-spin pi-spinner" : "pi pi-shopping-cart"} 
+                            className="w-full p-button-lg buy-btn" 
+                            onClick={handleBuyTickets}
+                            disabled={purchasing}
+                        />
                     </div>
                 </div>
             </div>
